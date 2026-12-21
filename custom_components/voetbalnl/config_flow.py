@@ -174,48 +174,77 @@ class VoetbalNLConfigFlow(ConfigFlow, domain=DOMAIN):
         """Handle re-authentication when the session has expired."""
         return await self.async_step_reauth_confirm()
 
-    async def async_step_reauth_confirm(
-        self, user_input: dict[str, Any] | None = None
+    async def _async_check_credentials(
+        self, user_input: dict[str, Any]
+    ) -> dict[str, str]:
+        """Try to log in with the given credentials; return form errors."""
+        api = VoetbalNLApi()
+        try:
+            await api.login(user_input[CONF_USERNAME], user_input[CONF_PASSWORD])
+        except VoetbalNLAuthError:
+            return {"base": ERROR_AUTH_FAILED}
+        except VoetbalNLConnectionError:
+            return {"base": ERROR_CANNOT_CONNECT}
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("Unexpected error while checking credentials")
+            return {"base": ERROR_UNKNOWN}
+        finally:
+            await api.close()
+        return {}
+
+    async def _async_credentials_step(
+        self,
+        step_id: str,
+        entry: ConfigEntry,
+        user_input: dict[str, Any] | None,
     ) -> ConfigFlowResult:
-        """Confirm re-authentication."""
+        """Shared form for reauth and reconfigure: new e-mail/password."""
         errors: dict[str, str] = {}
 
         if user_input is not None:
-            api = VoetbalNLApi()
-            try:
-                await api.login(
-                    user_input[CONF_USERNAME], user_input[CONF_PASSWORD]
-                )
-            except VoetbalNLAuthError:
-                errors["base"] = ERROR_AUTH_FAILED
-            except VoetbalNLConnectionError:
-                errors["base"] = ERROR_CANNOT_CONNECT
-            except Exception:  # noqa: BLE001
-                _LOGGER.exception("Unexpected error during re-authentication")
-                errors["base"] = ERROR_UNKNOWN
-            else:
-                await api.close()
+            errors = await self._async_check_credentials(user_input)
+            if not errors:
                 return self.async_update_reload_and_abort(
-                    self._get_reauth_entry(),
+                    entry,
                     data_updates={
                         CONF_USERNAME: user_input[CONF_USERNAME],
                         CONF_PASSWORD: user_input[CONF_PASSWORD],
                     },
                 )
-            finally:
-                if errors:
-                    await api.close()
 
         # Prefill the e-mail address; only the password usually needs retyping
-        username = (user_input or {}).get(CONF_USERNAME) or (
-            self._get_reauth_entry().data.get(CONF_USERNAME, "")
+        username = (user_input or {}).get(CONF_USERNAME) or entry.data.get(
+            CONF_USERNAME, ""
         )
         return self.async_show_form(
-            step_id="reauth_confirm",
+            step_id=step_id,
             data_schema=self.add_suggested_values_to_schema(
                 STEP_AUTH_SCHEMA, {CONF_USERNAME: username}
             ),
             errors=errors,
+        )
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Confirm re-authentication."""
+        return await self._async_credentials_step(
+            "reauth_confirm", self._get_reauth_entry(), user_input
+        )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Change the stored credentials, e.g. after a password reset.
+
+        voetbal.nl does not always tell a wrong password apart from an outage
+        (after the Sportlink incident of December 2026 every password was
+        invalidated and the login simply returned no session), so HA does not
+        always start a reauth flow. Reconfigure lets the user enter the new
+        password at any time.
+        """
+        return await self._async_credentials_step(
+            "reconfigure", self._get_reconfigure_entry(), user_input
         )
 
     @staticmethod

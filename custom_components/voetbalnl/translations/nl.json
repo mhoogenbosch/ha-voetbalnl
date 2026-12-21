@@ -24,6 +24,14 @@
           "username": "E-mailadres",
           "password": "Wachtwoord"
         }
+      },
+      "reconfigure": {
+        "title": "Inloggegevens Voetbal.nl wijzigen",
+        "description": "Vul je e-mailadres en (nieuwe) wachtwoord van voetbal.nl in, bijvoorbeeld na een wachtwoordreset.",
+        "data": {
+          "username": "E-mailadres",
+          "password": "Wachtwoord"
+        }
       }
     },
     "error": {
@@ -35,7 +43,8 @@
     },
     "abort": {
       "already_configured": "Dit team is al geconfigureerd.",
-      "reauth_successful": "Opnieuw inloggen is gelukt."
+      "reauth_successful": "Opnieuw inloggen is gelukt.",
+      "reconfigure_successful": "Inloggegevens bijgewerkt."
     }
   },
   "options": {

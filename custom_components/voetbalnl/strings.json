@@ -24,6 +24,14 @@
           "username": "Email address",
           "password": "Password"
         }
+      },
+      "reconfigure": {
+        "title": "Change Voetbal.nl credentials",
+        "description": "Enter your voetbal.nl e-mail address and (new) password, for example after a password reset.",
+        "data": {
+          "username": "Email address",
+          "password": "Password"
+        }
       }
     },
     "error": {
@@ -35,7 +43,8 @@
     },
     "abort": {
       "already_configured": "This team is already configured.",
-      "reauth_successful": "Re-authentication was successful."
+      "reauth_successful": "Re-authentication was successful.",
+      "reconfigure_successful": "Credentials updated."
     }
   },
   "options": {
