@@ -5,6 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and 
 
 ---
 
+## [1.4.1-mh.1] - 2026-12-21
+
+### Added
+- **Reconfigure: change the e-mail address or password** (Settings → Devices & services → Voetbal.nl → ⋮ → *Reconfigure*). The new credentials are checked with a login before they are saved; the entry, its entity IDs and the remembered kick-off times stay as they are.
+
+### Changed
+- Reauth and reconfigure share one credentials form and login check.
+
+### Why
+After the Sportlink incident of December 2026 every voetbal.nl password was invalidated. A login with the old password returned no session and no error text, which the integration (rightly) treats as an outage rather than a wrong password, so Home Assistant never offered a reauth form and there was no way to enter the new password.
+
+---
+
 ## [1.4.0-mh.1] - 2026-10-20
 
 ### Added
