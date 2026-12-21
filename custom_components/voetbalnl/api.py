@@ -334,6 +334,10 @@ class VoetbalNLApi:
                 raise VoetbalNLAuthError(
                     f"voetbal.nl rejected the credentials: {message}"
                 )
+            _LOGGER.warning(
+                "voetbal.nl login gave no session; message on the page: %s",
+                message or "(none)",
+            )
             raise VoetbalNLConnectionError(
                 "Login did not result in a session"
                 + (f": {message}" if message else " (no error message shown)")
@@ -375,8 +379,14 @@ class VoetbalNLApi:
     def _parse_login_error(html: str) -> str:
         """Return the error message voetbal.nl shows after a failed login."""
         soup = BeautifulSoup(html, "html.parser")
+        # voetbal.nl puts a rejected login in <div class="error-message">
+        # under the field ("Wachtwoord en/of E-mailadres is niet correct.");
+        # Drupal status messages use messages--error. BeautifulSoup matches a
+        # class regex against each class separately.
         error_el = soup.find(
-            class_=re.compile(r"messages?.*error|alert.*error|form.*error", re.I)
+            class_=re.compile(
+                r"^error-message$|messages?.*error|alert.*error|form.*error", re.I
+            )
         )
         return error_el.get_text(" ", strip=True)[:300] if error_el else ""
 

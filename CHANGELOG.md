@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and 
 
 ---
 
+## [1.4.2-mh.1] - 2026-12-21
+
+### Fixed
+- **A wrong password was reported as an outage.** voetbal.nl shows a rejected login in `<div class="error-message">` ("Wachtwoord en/of E-mailadres is niet correct."), which the error parser never matched. Every failed login therefore became "Login did not result in a session (no error message shown)": no reauth request, and the reauth/reconfigure form said *cannot connect* instead of *invalid e-mail address or password*.
+- A login that still yields no session now logs the message voetbal.nl showed, as a warning.
+
+---
+
 ## [1.4.1-mh.1] - 2026-12-21
 
 ### Added
