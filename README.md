@@ -36,10 +36,14 @@ Each configured team creates one **device** (`Voetbal.nl – <team name>`) with 
 
 ## Installation
 
-### HACS (recommended)
+### Marketplace (recommended)
 
-1. In HACS, go to **Integrations → Custom repositories** and add this repository (category: *Integration*).
-2. Install *Voetbal.nl* and restart Home Assistant.
+1. Settings → Marketplace → **Add from link** (upper right). The Marketplace asks you to connect GitHub for this.
+2. Enter `https://github.com/mhoogenbosch/ha-voetbalnl` and select **Add**
+3. Install *Voetbal.nl* and restart Home Assistant
+
+The [Marketplace](https://www.home-assistant.io/integrations/marketplace/) is part of Home Assistant since 2026.11 and replaces HACS. On an
+older version: HACS → ⋮ → Custom repositories, with the same address as *Integration*.
 
 ### Manual
 
